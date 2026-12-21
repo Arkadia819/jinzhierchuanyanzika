@@ -1,5 +1,5 @@
 // 本件由 tools/assemble.py 生成·勿手改：源＝js/ 那些拆分件，按 assemble.json 的 js_order 拼死。改逻辑请改那一份再重跑组装
-window.__LAZY_CFG__ = [{"id": "bangxie", "views": [], "url": "dist/lazy.v35.0.5.bangxie.js"}, {"id": "taask", "views": ["taask"], "url": "dist/lazy.v35.0.5.taask.js"}, {"id": "call", "views": ["calllog"], "url": "dist/lazy.v35.0.5.call.js"}, {"id": "anniv", "views": ["anniversary"], "url": "dist/lazy.v35.0.5.anniv.js"}, {"id": "stats", "views": ["stats"], "url": "dist/lazy.v35.0.5.stats.js"}, {"id": "lstats", "views": ["letterstats"], "url": "dist/lazy.v35.0.5.lstats.js"}, {"id": "ptools", "views": ["replyhelp", "screen"], "url": "dist/lazy.v35.0.5.ptools.js"}, {"id": "cardtidy", "views": ["cardtidy"], "url": "dist/lazy.v35.0.5.cardtidy.js"}, {"id": "shixun", "views": ["shixun"], "url": "dist/lazy.v35.0.5.shixun.js"}, {"id": "moments", "views": ["moments"], "url": "dist/lazy.v35.0.5.moments.js"}, {"id": "games", "views": ["games"], "url": "dist/lazy.v35.0.5.games.js"}, {"id": "divine", "views": ["divine", "divinedex"], "url": "dist/lazy.v35.0.5.divine.js"}, {"id": "xinxun", "views": ["xinxun"], "url": "dist/lazy.v35.0.5.xinxun.js"}, {"id": "cardfit", "views": ["cardfit"], "url": "dist/lazy.v35.0.5.cardfit.js"}, {"id": "emoown", "views": ["emoown"], "url": "dist/lazy.v35.0.5.emoown.js"}, {"id": "presetown", "views": ["presetown"], "url": "dist/lazy.v35.0.5.presetown.js"}, {"id": "player", "views": ["player"], "url": "dist/lazy.v35.0.5.player.js"}, {"id": "couple", "views": ["couple"], "url": "dist/lazy.v35.0.5.couple.js"}, {"id": "home", "views": ["home"], "url": "dist/lazy.v35.0.5.home.js"}, {"id": "cards", "views": ["cards", "syscards"], "url": "dist/lazy.v35.0.5.cards.js"}, {"id": "beauty", "views": ["apcss", "looklib", "soloframe", "quoteframe", "fontcss"], "url": "dist/lazy.v35.0.5.beauty.js"}, {"id": "sleeproom", "views": ["sleeproom"], "url": "dist/lazy.v35.0.5.sleeproom.js"}, {"id": "cjian", "views": ["cjian", "cjown"], "url": "dist/lazy.v35.0.5.cjian.js"}, {"id": "deal", "views": ["deal"], "url": "dist/lazy.v35.0.5.deal.js"}, {"id": "update", "views": ["update"], "url": "dist/lazy.v35.0.5.update.js"}];
+window.__LAZY_CFG__ = [{"id": "bangxie", "views": [], "url": "dist/lazy.v35.0.6.bangxie.js"}, {"id": "taask", "views": ["taask"], "url": "dist/lazy.v35.0.6.taask.js"}, {"id": "call", "views": ["calllog"], "url": "dist/lazy.v35.0.6.call.js"}, {"id": "anniv", "views": ["anniversary"], "url": "dist/lazy.v35.0.6.anniv.js"}, {"id": "stats", "views": ["stats"], "url": "dist/lazy.v35.0.6.stats.js"}, {"id": "lstats", "views": ["letterstats"], "url": "dist/lazy.v35.0.6.lstats.js"}, {"id": "ptools", "views": ["replyhelp", "screen"], "url": "dist/lazy.v35.0.6.ptools.js"}, {"id": "cardtidy", "views": ["cardtidy"], "url": "dist/lazy.v35.0.6.cardtidy.js"}, {"id": "shixun", "views": ["shixun"], "url": "dist/lazy.v35.0.6.shixun.js"}, {"id": "moments", "views": ["moments"], "url": "dist/lazy.v35.0.6.moments.js"}, {"id": "games", "views": ["games"], "url": "dist/lazy.v35.0.6.games.js"}, {"id": "divine", "views": ["divine", "divinedex"], "url": "dist/lazy.v35.0.6.divine.js"}, {"id": "xinxun", "views": ["xinxun"], "url": "dist/lazy.v35.0.6.xinxun.js"}, {"id": "cardfit", "views": ["cardfit"], "url": "dist/lazy.v35.0.6.cardfit.js"}, {"id": "emoown", "views": ["emoown"], "url": "dist/lazy.v35.0.6.emoown.js"}, {"id": "presetown", "views": ["presetown"], "url": "dist/lazy.v35.0.6.presetown.js"}, {"id": "player", "views": ["player"], "url": "dist/lazy.v35.0.6.player.js"}, {"id": "couple", "views": ["couple"], "url": "dist/lazy.v35.0.6.couple.js"}, {"id": "home", "views": ["home"], "url": "dist/lazy.v35.0.6.home.js"}, {"id": "cards", "views": ["cards", "syscards"], "url": "dist/lazy.v35.0.6.cards.js"}, {"id": "beauty", "views": ["apcss", "looklib", "soloframe", "quoteframe", "fontcss"], "url": "dist/lazy.v35.0.6.beauty.js"}, {"id": "sleeproom", "views": ["sleeproom"], "url": "dist/lazy.v35.0.6.sleeproom.js"}, {"id": "cjian", "views": ["cjian", "cjown"], "url": "dist/lazy.v35.0.6.cjian.js"}, {"id": "deal", "views": ["deal"], "url": "dist/lazy.v35.0.6.deal.js"}, {"id": "update", "views": ["update"], "url": "dist/lazy.v35.0.6.update.js"}];
 let data;
 window.__jsAlive = 1;
 const DIAG_ERRS_KEY = 'ordinal-diag-errs';
@@ -53808,8 +53808,8 @@ srBedTick();
 };
 window.__srBedProbe.tickNow = function () { srBedTick(); };
 })();
-window.APP_VER = 'v35.0.5';
-function markStep(s) { const e = document.getElementById('splashStep'); if (e) e.textContent = 'v35.0.5' + s; try { if (window.__bootMark) window.__bootMark(s); } catch (e2) {} }
+window.APP_VER = 'v35.0.6';
+function markStep(s) { const e = document.getElementById('splashStep'); if (e) e.textContent = 'v35.0.6' + s; try { if (window.__bootMark) window.__bootMark(s); } catch (e2) {} }
 function _mmSchSync() {
 if (typeof startMomentsScheduler !== 'function' || typeof pauseMomentsScheduler !== 'function') return;
 if (window.__mmSchPaused) pauseMomentsScheduler(); else startMomentsScheduler();
@@ -54440,12 +54440,61 @@ else _kbBgAt = Date.now();
 _vvQueued = false;
 _vvFix();
 };
+let _kbtRaf = 0, _kbtIdle = 0, _kbtLive = false;
+const _kbtEditable = el => {
+try {
+if (!el) return false;
+return !!(el.isContentEditable || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT');
+} catch (e) { return false; }
+};
+const _kbtNear = t => {
+try {
+if (!t || t.nodeType !== 1) return false;
+if (_kbtEditable(t)) return true;
+return !!(t.closest && t.closest('input,textarea,select,[contenteditable]'));
+} catch (e) { return false; }
+};
+function _kbtTick() {
+_kbtRaf = 0;
+if (!_kbtLive) return;
+const before = _vvApplied;
+try { _vvApply(); } catch (e) {}
+if (_vvApplied === before) {
+const still = _kbtEditable(document.activeElement);
+const lim = still ? 120 : 24;
+if (++_kbtIdle >= lim) { _kbtStop(); return; }
+} else _kbtIdle = 0;
+if (_kbtLive) _kbtRaf = requestAnimationFrame(_kbtTick);
+}
+function _kbtStart() {
+_kbtIdle = 0;
+_kbtLive = true;
+if (!_kbtRaf) _kbtRaf = requestAnimationFrame(_kbtTick);
+}
+function _kbtStop() {
+_kbtLive = false;
+_kbtIdle = 0;
+if (_kbtRaf) { cancelAnimationFrame(_kbtRaf); _kbtRaf = 0; }
+}
+const _kbtFocusIn = e => { if (_kbtEditable(e.target)) { _kbtStart(); _vvFix(); } };
+const _kbtFocusOut = () => { _kbtStart(); _vvFix(); };
+const _kbtPtr = e => { if (_kbtNear(e.target)) _kbtStart(); };
+const _kbtVis = () => {
+if (document.hidden) { _kbtStop(); return; }
+if (_kbtEditable(document.activeElement)) _kbtStart();
+};
 const _vvBind = () => {
 _vv.addEventListener('resize', _vvBurst);
 _vv.addEventListener('scroll', _vvBurstZero);
 document.addEventListener('focusin', _vvFix, true);
 document.addEventListener('focusout', _vvFix, true);
 document.addEventListener('visibilitychange', _vvVisibleFix);
+document.addEventListener('focusin', _kbtFocusIn, true);
+document.addEventListener('focusout', _kbtFocusOut, true);
+document.addEventListener('pointerdown', _kbtPtr, true);
+document.addEventListener('touchstart', _kbtPtr, { capture: true, passive: true });
+document.addEventListener('mousedown', _kbtPtr, true);
+document.addEventListener('visibilitychange', _kbtVis);
 window.addEventListener('resize', _vvBurst);
 window.addEventListener('scroll', _vvBurstZero, { passive: true });
 };
@@ -54462,6 +54511,13 @@ _vv.removeEventListener('scroll', _vvBurstZero);
 document.removeEventListener('focusin', _vvFix, true);
 document.removeEventListener('focusout', _vvFix, true);
 document.removeEventListener('visibilitychange', _vvVisibleFix);
+document.removeEventListener('focusin', _kbtFocusIn, true);
+document.removeEventListener('focusout', _kbtFocusOut, true);
+document.removeEventListener('pointerdown', _kbtPtr, true);
+document.removeEventListener('touchstart', _kbtPtr, true);
+document.removeEventListener('mousedown', _kbtPtr, true);
+document.removeEventListener('visibilitychange', _kbtVis);
+_kbtStop();
 window.removeEventListener('resize', _vvBurst);
 window.removeEventListener('scroll', _vvBurstZero);
 if (_vvPoll != null) { clearInterval(_vvPoll); _vvPoll = null; }
