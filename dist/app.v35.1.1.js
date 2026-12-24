@@ -1,5 +1,5 @@
 // 本件由 tools/assemble.py 生成·勿手改：源＝js/ 那些拆分件，按 assemble.json 的 js_order 拼死。改逻辑请改那一份再重跑组装
-window.__LAZY_CFG__ = [{"id": "bangxie", "views": [], "url": "dist/lazy.v35.0.9.bangxie.js"}, {"id": "taask", "views": ["taask"], "url": "dist/lazy.v35.0.9.taask.js"}, {"id": "call", "views": ["calllog"], "url": "dist/lazy.v35.0.9.call.js"}, {"id": "anniv", "views": ["anniversary"], "url": "dist/lazy.v35.0.9.anniv.js"}, {"id": "stats", "views": ["stats"], "url": "dist/lazy.v35.0.9.stats.js"}, {"id": "lstats", "views": ["letterstats"], "url": "dist/lazy.v35.0.9.lstats.js"}, {"id": "ptools", "views": ["replyhelp", "screen"], "url": "dist/lazy.v35.0.9.ptools.js"}, {"id": "cardtidy", "views": ["cardtidy"], "url": "dist/lazy.v35.0.9.cardtidy.js"}, {"id": "shixun", "views": ["shixun"], "url": "dist/lazy.v35.0.9.shixun.js"}, {"id": "moments", "views": ["moments"], "url": "dist/lazy.v35.0.9.moments.js"}, {"id": "games", "views": ["games"], "url": "dist/lazy.v35.0.9.games.js"}, {"id": "divine", "views": ["divine", "divinedex"], "url": "dist/lazy.v35.0.9.divine.js"}, {"id": "xinxun", "views": ["xinxun"], "url": "dist/lazy.v35.0.9.xinxun.js"}, {"id": "cardfit", "views": ["cardfit"], "url": "dist/lazy.v35.0.9.cardfit.js"}, {"id": "emoown", "views": ["emoown"], "url": "dist/lazy.v35.0.9.emoown.js"}, {"id": "presetown", "views": ["presetown"], "url": "dist/lazy.v35.0.9.presetown.js"}, {"id": "player", "views": ["player"], "url": "dist/lazy.v35.0.9.player.js"}, {"id": "couple", "views": ["couple"], "url": "dist/lazy.v35.0.9.couple.js"}, {"id": "home", "views": ["home"], "url": "dist/lazy.v35.0.9.home.js"}, {"id": "cards", "views": ["cards", "syscards"], "url": "dist/lazy.v35.0.9.cards.js"}, {"id": "beauty", "views": ["apcss", "looklib", "soloframe", "quoteframe", "fontcss"], "url": "dist/lazy.v35.0.9.beauty.js"}, {"id": "sleeproom", "views": ["sleeproom"], "url": "dist/lazy.v35.0.9.sleeproom.js"}, {"id": "cjian", "views": ["cjian", "cjown"], "url": "dist/lazy.v35.0.9.cjian.js"}, {"id": "deal", "views": ["deal"], "url": "dist/lazy.v35.0.9.deal.js"}, {"id": "update", "views": ["update"], "url": "dist/lazy.v35.0.9.update.js"}];
+window.__LAZY_CFG__ = [{"id": "bangxie", "views": [], "url": "dist/lazy.v35.1.1.bangxie.js"}, {"id": "taask", "views": ["taask"], "url": "dist/lazy.v35.1.1.taask.js"}, {"id": "call", "views": ["calllog"], "url": "dist/lazy.v35.1.1.call.js"}, {"id": "anniv", "views": ["anniversary"], "url": "dist/lazy.v35.1.1.anniv.js"}, {"id": "stats", "views": ["stats"], "url": "dist/lazy.v35.1.1.stats.js"}, {"id": "lstats", "views": ["letterstats"], "url": "dist/lazy.v35.1.1.lstats.js"}, {"id": "ptools", "views": ["replyhelp", "screen"], "url": "dist/lazy.v35.1.1.ptools.js"}, {"id": "cardtidy", "views": ["cardtidy"], "url": "dist/lazy.v35.1.1.cardtidy.js"}, {"id": "shixun", "views": ["shixun"], "url": "dist/lazy.v35.1.1.shixun.js"}, {"id": "moments", "views": ["moments"], "url": "dist/lazy.v35.1.1.moments.js"}, {"id": "games", "views": ["games"], "url": "dist/lazy.v35.1.1.games.js"}, {"id": "divine", "views": ["divine", "divinedex"], "url": "dist/lazy.v35.1.1.divine.js"}, {"id": "xinxun", "views": ["xinxun"], "url": "dist/lazy.v35.1.1.xinxun.js"}, {"id": "cardfit", "views": ["cardfit"], "url": "dist/lazy.v35.1.1.cardfit.js"}, {"id": "emoown", "views": ["emoown"], "url": "dist/lazy.v35.1.1.emoown.js"}, {"id": "presetown", "views": ["presetown"], "url": "dist/lazy.v35.1.1.presetown.js"}, {"id": "player", "views": ["player"], "url": "dist/lazy.v35.1.1.player.js"}, {"id": "couple", "views": ["couple"], "url": "dist/lazy.v35.1.1.couple.js"}, {"id": "home", "views": ["home"], "url": "dist/lazy.v35.1.1.home.js"}, {"id": "cards", "views": ["cards", "syscards"], "url": "dist/lazy.v35.1.1.cards.js"}, {"id": "beauty", "views": ["apcss", "looklib", "soloframe", "quoteframe", "fontcss"], "url": "dist/lazy.v35.1.1.beauty.js"}, {"id": "sleeproom", "views": ["sleeproom"], "url": "dist/lazy.v35.1.1.sleeproom.js"}, {"id": "cjian", "views": ["cjian", "cjown"], "url": "dist/lazy.v35.1.1.cjian.js"}, {"id": "deal", "views": ["deal"], "url": "dist/lazy.v35.1.1.deal.js"}, {"id": "update", "views": ["update"], "url": "dist/lazy.v35.1.1.update.js"}];
 let data;
 window.__jsAlive = 1;
 const DIAG_ERRS_KEY = 'ordinal-diag-errs';
@@ -36989,6 +36989,46 @@ order.forEach(function (k) { if (hiddenSent[k]) parts.push(hiddenSent[k] + ' ' +
 if (!parts.length) return '你不在的时候有 ' + hiddenSentCount + ' 条提醒';
 return '你不在的时候收到 ' + parts.join(' · ');
 };
+const BG_CONV_MERGE_MS = 10 * 60 * 1000;
+const bgConvState = Object.create(null);
+function bgConvKey(kind, cid) { return String(kind || 'other') + '|' + String(cid || 'default'); }
+function bgConvPeek(kind, cid, ts) {
+const r = bgConvState[bgConvKey(kind, cid)];
+if (!r) return 0;
+if (ts - r.lastAt > BG_CONV_MERGE_MS) { delete bgConvState[bgConvKey(kind, cid)]; return 0; }
+return Math.max(0, Number(r.count) || 0);
+}
+function bgConvCommit(kind, cid, ts, count) {
+bgConvState[bgConvKey(kind, cid)] = { kind: String(kind || 'other'), cid: String(cid || 'default'), count: Math.max(1, Number(count) || 1), at: ts, lastAt: ts };
+}
+function bgConvRollback(kind, cid, count) {
+const k = bgConvKey(kind, cid);
+const r = bgConvState[k];
+if (!r) return;
+if (Number(r.count) === Number(count)) {
+if (count <= 1) delete bgConvState[k]; else { r.count = count - 1; }
+}
+}
+function bgConvClear(kind, cid) {
+Object.keys(bgConvState).forEach(function (k) {
+const r = bgConvState[k];
+if (!r) return;
+if (kind && r.kind !== kind) return;
+if (cid && r.cid !== cid) return;
+delete bgConvState[k];
+});
+}
+function bgNotifyClear(kind, cid, before) {
+kind = String(kind || ''); cid = String(cid || '');
+bgConvClear(kind, cid);
+try {
+if (!('serviceWorker' in navigator) || !navigator.serviceWorker || typeof navigator.serviceWorker.getRegistration !== 'function') return;
+navigator.serviceWorker.getRegistration().then(function (reg) {
+try { if (reg && reg.active && reg.active.postMessage) reg.active.postMessage({ type: 'MOCHI_NOTIFY_CLEAR', kind: kind, cid: cid, before: Math.max(0, Number(before) || 0) }); } catch (e) {}
+}, function () {});
+} catch (e) {}
+}
+try { window.__bgNotifyClear = bgNotifyClear; } catch (e0) {}
 const notifyKind = function (extra) {
 const k = extra && extra.kind;
 return NOTIFY_KIND_LABEL[k] ? k : 'other';
@@ -37031,6 +37071,12 @@ return { kind: p[1], cid: p[2], tag: String(tag) };
 function notifyRoute(entry) {
 const kind = (entry && entry.kind) || '';
 const cid = entry && entry.cid;
+try {
+if (kind === 'mail') bgNotifyClear('mail', '', Date.now());
+else if (kind === 'feed') bgNotifyClear('feed', '', Date.now());
+else if (kind === 'sx') bgNotifyClear('sx', cid || '', Date.now());
+else if (cid) bgNotifyClear(kind || 'msg', cid, Date.now());
+} catch (eC0) {}
 const goesToChat = kind !== 'mail';
 try {
 if (goesToChat && cid && cid !== 'default' && typeof switchChat === 'function' && data.chats && data.chats[cid]) {
@@ -37204,6 +37250,12 @@ const force = !!extra.force;
 if (!force && !bgNoDedup() && (notifiedDup(nkey) || seenDup(nkey))) { gateStats.dup++; return; }
 gateStats.sent++; markNotified(nkey);
 sentAdd(notifyKind(extra));
+const convKind = notifyKind(extra);
+const convCid = String(extra.cid || window.__activeCid || 'default');
+const convNow = Number(ts) || Date.now();
+const convMerge = !force && !extra.callAlert && !bgNoDedup();
+const convTotal = convMerge ? bgConvPeek(convKind, convCid, convNow) + 1 : 1;
+if (convMerge) bgConvCommit(convKind, convCid, convNow, convTotal);
 hiddenSentName = extra.name || partnerName();
 const name = extra.name || partnerName();
 const title = (typeof popSrcTitle === 'function') ? popSrcTitle(name, extra.src) : name;
@@ -37216,8 +37268,10 @@ const body = String(text || '收到一条新消息')
 .replace(/data:[a-zA-Z0-9.+-]+\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, '[附件]')
 .replace(/@@m:[0-9a-f]{32}/g, '[图片]')
 .replace(/\|\|\|.*$/, '');
-const bodyFitted = body;
+const bodyClean = body;
+const bodyFitted = convTotal > 1 ? ('共 ' + convTotal + ' 条新消息 · ' + bodyClean) : bodyClean;
 const opts = { body: (t ? t + '  ' : '') + (bodyFitted && bodyFitted.length > 40 ? bodyFitted.slice(0, 40) + '…' : bodyFitted) };
+try { opts.data = { kind: convKind, cid: convCid, at: convNow, src: String(extra.src || ''), conv: convMerge ? 1 : 0 }; } catch (eD) {}
 if (extra.callAlert) {
 opts.vibrate = [700, 300, 700, 300, 700, 300, 700, 300, 700];
 opts.requireInteraction = true;
@@ -37250,6 +37304,7 @@ if (ok) {
 try { if (extra.msgTs && window.__mochiMsgNotified) window.__mochiMsgNotified(extra.msgTs, 'in'); } catch (e) {}
 } else {
 notifiedRecently.delete(nkey);
+if (convMerge) bgConvRollback(convKind, convCid, convTotal);
 }
 });
 };
@@ -37293,7 +37348,15 @@ img.src = dataUrl;
 try {
 if ('serviceWorker' in navigator && navigator.serviceWorker) {
 navigator.serviceWorker.addEventListener('message', function (e) {
-if (!e || !e.data || e.data.type !== 'MOCHI_NOTIFY_CLICK') return;
+if (!e || !e.data) return;
+if (e.data.type === 'MOCHI_NOTIFY_CLOSED') {
+try {
+const p = String(e.data.tag || '').split('|');
+if (p[0] === 'nk' && p.length >= 4) bgConvClear(p[1], p[2]);
+} catch (xC) {}
+return;
+}
+if (e.data.type !== 'MOCHI_NOTIFY_CLICK') return;
 let entry = null;
 try { entry = notifyConsume(String(e.data.tag || '')) || notifyEntryFromTag(String(e.data.tag || '')); } catch (x) {}
 notifyRoute(entry);
@@ -37311,6 +37374,43 @@ else { keepEnabled = false; stopKeepAlive(false); }
 syncKeepUI();
 } catch (e) {}
 };
+function bgHookEntryViews() {
+try {
+if (typeof window.switchChat === 'function' && !window.switchChat.__bgNotifyHooked) {
+const _sc = window.switchChat;
+const wsc = function (id, stay) {
+const r = _sc.apply(this, arguments);
+try { if (id && !stay) bgNotifyClear('msg', String(id), Date.now()); } catch (eC) {}
+return r;
+};
+wsc.__bgNotifyHooked = true;
+try { window.switchChat = wsc; } catch (eW) {}
+}
+if (typeof window.showView === 'function' && !window.showView.__bgNotifyHooked) {
+const _sv = window.showView;
+const wsv = function (name) {
+const r = _sv.apply(this, arguments);
+try {
+if (name === 'mailbox') bgNotifyClear('mail', '', Date.now());
+else if (name === 'moments') bgNotifyClear('feed', '', Date.now());
+else if (name === 'chat') {
+const c = (data && data.activeChat) ? String(data.activeChat) : '';
+if (c) bgNotifyClear('msg', c, Date.now());
+} else if (name === 'shixun') {
+const c2 = (data && data.activeChat) ? String(data.activeChat) : '';
+bgNotifyClear('sx', c2 || '', Date.now());
+}
+} catch (eCv) {}
+return r;
+};
+wsv.__bgNotifyHooked = true;
+try { window.showView = wsv; } catch (eWv) {}
+}
+} catch (eAll) {}
+}
+try { document.addEventListener('DOMContentLoaded', bgHookEntryViews); } catch (eH1) {}
+try { window.addEventListener('load', bgHookEntryViews); } catch (eH2) {}
+try { setTimeout(bgHookEntryViews, 0); } catch (eH3) {}
 })();
 } catch (__e) { if (window.__mochiErrLoaded) window.__mochiErrLoaded.push("bg-keep.js"); try { console.error("[JS] bg-keep.js", __e && __e.message || __e); } catch (x) {} if (window.__jsErrors) window.__jsErrors.push("[bg-keep.js] " + String(__e && __e.message || __e)); } })();
 function setBackgroundKeepAlive(on) { try { if (window.__bgSetKeep) window.__bgSetKeep(!!on); } catch (e) {} }
@@ -38722,7 +38822,8 @@ const _cface = _apCardface();
 if (_cface) b.dataset.apCardface = _cface; else delete b.dataset.apCardface;
 const _dpa = (data.appearance || {}).deskBgPages;
 b.dataset.apDeskpages = (Array.isArray(_dpa) ? _dpa : ['chats']).join(' ');
-b.dataset.apDeskrest = ((data.appearance || {}).deskBgRest === true) ? 'on' : 'off';
+const _dvNow = (document.body && document.body.dataset.view) || '';
+b.dataset.apDeskrest = ((data.appearance || {}).deskBgRest === true && _dvNow && DESK_PAGES.indexOf(_dvNow) < 0) ? 'on' : 'off';
 b.dataset.apPhonefit = a.phoneFit ? 'on' : 'off';
 b.dataset.apWidepane = (a.widePane === false) ? 'off' : 'on';
 const _st = (k, v) => b.style.setProperty(k, v);
@@ -38965,7 +39066,7 @@ const _bsEl = $('#ordinal-custom-bubble-style');
 const _blkHit = !!(_bubBlkMemo && _bubBlkMemo.key === _memKey && _bsEl && _bsEl.textContent === _bubBlkMemo.css);
 if (_blkHit) {
 b.dataset.apBubcss = 'on';
-b.dataset.apFrostBubble = 'off';
+b.dataset.apFrostBubble = _fbUserOn() ? 'on' : 'off';
 if (_bubBlkMemo.paintFix) b.dataset.apBubpaint = 'fallback'; else delete b.dataset.apBubpaint;
 for (let gi = 0; gi < _BUBCSS_GATE_IDS.length; gi++) {
 const gv = _bubBlkMemo.gates[gi];
@@ -38987,7 +39088,7 @@ const _fvOn = a.bubcssFav !== false;
 const _cjwOn = a.bubcssCjw !== false;
 const _calOn = a.bubcssCal !== false;
 b.dataset.apBubcss = 'on';
-b.dataset.apFrostBubble = 'off';
+b.dataset.apFrostBubble = _fbUserOn() ? 'on' : 'off';
 const _userCss = _scopeBubbleCss(a.customBubbleCss, a.bubcssCards, _dvOn, _clOn, _lcOn, _dlOn, _fvOn, _cjwOn, _calOn);
 bubbleStyle.textContent = _userCss;
 _bubPaintMemo = null;
@@ -39416,6 +39517,9 @@ if (b.id === 'backChatsBtn' || b.id === 'topbarTitle') return;
 b.classList.toggle('active', b.dataset.view === _tabShow);
 });
 document.body.dataset.view = name;
+try {
+document.body.dataset.apDeskrest = ((((data && data.appearance) || {}).deskBgRest === true) && name && DESK_PAGES.indexOf(name) < 0) ? 'on' : 'off';
+} catch (e0) {}
 if (name === 'look') {
 document.body.dataset.settingsTab = 'desk';
 document.body.dataset.settingsSolo = '1';
@@ -39425,7 +39529,7 @@ if (typeof _lookTabRestore === 'function') { try { _lookTabRestore(); } catch (e
 delete document.body.dataset.settingsSolo;
 if (name === 'settings' && document.body.dataset.settingsTab === 'desk') document.body.dataset.settingsTab = 'notify';
 }
-if (!(typeof _vc !== 'undefined' && _vc) && prevView === 'mate' && document.body.dataset.vcPlain === 'on') {
+if (!(typeof _vc !== 'undefined' && _vc) && name !== 'mate' && name !== 'callset' && document.body.dataset.vcPlain === 'on') {
 try { delete document.body.dataset.vcPlain; } catch (e) {}
 }
 if (typeof callSyncMiniView === 'function') callSyncMiniView();
@@ -39743,15 +39847,10 @@ if (diagFold && shell.contains(diagFold) && typeof ensureChunk === 'function') e
 const nav = target && target.closest ? target.closest('[data-view],#silentEntry,#screenEntry,#setCallLookBtn') : null;
 if (!nav || !shell.contains(nav)) return;
 if (nav.id === 'setCallLookBtn') {
-showView('mate');
-if (typeof ensureChunk === 'function') ensureChunk('beauty').then(() => { if (typeof renderCallLookPage === 'function') renderCallLookPage(); });
-requestAnimationFrame(() => {
-if (typeof _mateTabSet === 'function') _mateTabSet('call');
-const chip = document.querySelector('#mateCallTabs [data-calltab="look"]');
-if (chip) chip.click();
-const pane = document.querySelector('#mateCallCard .call-pane[data-call-pane="look"]');
-if (pane && pane.scrollIntoView) pane.scrollIntoView({ block: 'start' });
-});
+const lp = document.querySelector('#callSetView #callLookView');
+if (lp && lp.scrollIntoView) { try { lp.scrollIntoView({ block: 'start' }); } catch (eS) {} }
+const runLk = function () { if (typeof renderCallLookPage === 'function') { try { renderCallLookPage(); } catch (eR) {} } };
+if (typeof ensureChunk === 'function') ensureChunk('beauty').then(runLk); else runLk();
 return;
 }
 const view = nav.id === 'silentEntry' ? 'silent' : (nav.id === 'screenEntry' ? 'screen' : nav.dataset.view);
@@ -40260,7 +40359,8 @@ function _autoSaveCard(containerSel, saveFn, savedText) {
 const card = $(containerSel);
 if (!card) return;
 let timer;
-const queue = () => {
+const queue = e => {
+if (containerSel === '#mateCallCard' && e && e.target && e.target.closest && e.target.closest('#callLookView')) return;
 clearTimeout(timer);
 timer = setTimeout(async () => {
 const changed = await saveFn();
@@ -41811,6 +41911,12 @@ const _sum = $('#sumLight');
 if (_sum) _sum.textContent = '开 · 列表' + ((data.appearance || {}).frostList ? '真磨砂' : '半透');
 }
 let _fbLiveArm = false;
+function _fbUserOn() {
+try {
+if (localStorage.getItem('ordinal-frostbubble-live') !== '1') return false;
+return !data || !data.appearance || data.appearance.frostBubble !== false;
+} catch (e) { return false; }
+}
 function _bindFrostBubbleBlur() {
 const el = $('#frostBubbleBlurRange');
 if (!el || el.dataset.fbbBound === '1') return;
@@ -41823,6 +41929,7 @@ if (!_fbLiveArm) {
 _fbLiveArm = true;
 try { localStorage.setItem('ordinal-frostbubble-live', '1'); } catch (e) {}
 }
+try { document.body.dataset.apFrostBubbleLive = 'on'; } catch (e0) {}
 _apFrame(renderFrostBubble);
 });
 el.addEventListener('change', () => save());
@@ -46026,6 +46133,16 @@ var sec = document.getElementById('callSetMineSec');
 if (sec) sec.hidden = grp;
 if (!grp && typeof renderMateCall === 'function') { try { renderMateCall(); } catch (e) {} }
 if (typeof renderProfile === 'function') { try { renderProfile(); } catch (e) {} }
+if (!grp) {
+var _clkSync = function () {
+if (typeof renderCallLookPage === 'function') { try { renderCallLookPage(); } catch (e0) {} }
+if (typeof applyCallLook === 'function') { try { applyCallLook(); } catch (e1) {} }
+};
+if (typeof ensureChunk === 'function') {
+ensureChunk('call');
+ensureChunk('beauty').then(_clkSync);
+} else _clkSync();
+}
 }
 function renderReplySetPage() {
 if (typeof data === 'undefined' || !data) return;
@@ -46052,6 +46169,17 @@ if (typeof switchChat === 'function') switchChat(cid, true);
 var v = document.body.dataset.view;
 if (v === 'callset') renderCallSetPage();
 else if (v === 'replyset') renderReplySetPage();
+});
+document.addEventListener('click', function (e) {
+var b = e.target && e.target.closest && e.target.closest('#clkBgFullBtn');
+if (!b) return;
+if (typeof previewCallBg === 'function') return;
+var open = function () {
+var cid = (typeof data !== 'undefined' && data && data.activeChat) || '';
+if (typeof previewCallBg === 'function') { try { previewCallBg(cid, 'video'); } catch (e0) {} }
+};
+if (typeof ensureChunk === 'function') ensureChunk('call').then(open);
+else open();
 });
 })();
 var _NP_TAB_KEY = 'ordinal-notifypop-tab';
@@ -53969,8 +54097,8 @@ srBedTick();
 };
 window.__srBedProbe.tickNow = function () { srBedTick(); };
 })();
-window.APP_VER = 'v35.0.9';
-function markStep(s) { const e = document.getElementById('splashStep'); if (e) e.textContent = 'v35.0.9' + s; try { if (window.__bootMark) window.__bootMark(s); } catch (e2) {} }
+window.APP_VER = 'v35.1.1';
+function markStep(s) { const e = document.getElementById('splashStep'); if (e) e.textContent = 'v35.1.1' + s; try { if (window.__bootMark) window.__bootMark(s); } catch (e2) {} }
 function _mmSchSync() {
 if (typeof startMomentsScheduler !== 'function' || typeof pauseMomentsScheduler !== 'function') return;
 if (window.__mmSchPaused) pauseMomentsScheduler(); else startMomentsScheduler();
@@ -53995,8 +54123,16 @@ return n;
 function _callHasLiveMark() {
 try {
 const o = JSON.parse(sessionStorage.getItem('ordinal-call-live') || 'null');
-return !!(o && typeof o === 'object' && o.id != null);
-} catch (e) { return false; }
+if (o && typeof o === 'object' && o.id != null) return true;
+} catch (e) {}
+try {
+const o2 = JSON.parse(localStorage.getItem('ordinal-call-live-seen') || 'null');
+if (o2 && typeof o2 === 'object' && o2.id != null) {
+const at = Number(o2.at) || 0;
+if (at && Date.now() - at <= 30 * 60 * 1000) return true;
+}
+} catch (e2) {}
+return false;
 }
 function _callHasOpenRec() {
 try { return !!(data && Array.isArray(data.callLogs) && data.callLogs.some(function (r) { return r && r.open; })); } catch (e) { return false; }

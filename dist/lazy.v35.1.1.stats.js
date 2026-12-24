@@ -244,7 +244,7 @@ renderStats();
 const scopeEl = el.querySelector('#statsScope');
 if (scopeEl) {
 const chips = [{ id: 'all', label: '全部' }]
-.concat((data.contacts || []).map(c => ({ id: c.id, label: (c.kind === 'group' ? '群·' : '') + c.name })));
+.concat((data.contacts || []).map(c => ({ id: c.id, label: (c.kind === 'group' ? '群·' : '') + ((typeof fixedNameOf === 'function' && fixedNameOf(c)) || c.name || '') })));
 scopeEl.innerHTML = chips.map(c => `<button type="button" class="scope-chip${statsScope === c.id ? ' on' : ''}" data-scope="${escapeHTML(c.id)}">${escapeHTML(c.label)}</button>`).join('');
 scopeEl.onclick = function (e) {
 const b = e.target.closest('.scope-chip'); if (!b) return;

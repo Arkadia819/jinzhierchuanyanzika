@@ -134,8 +134,8 @@
 
   </style>
 
-  <link rel="stylesheet" href="dist/app.v35.0.9.css" media="print" onload="this.media='all'">
-  <script defer src="dist/app.v35.0.9.js" fetchpriority="high"></script>
+  <link rel="stylesheet" href="dist/app.v35.1.1.css" media="print" onload="this.media='all'">
+  <script defer src="dist/app.v35.1.1.js" fetchpriority="high"></script>
 
    
   <script>
@@ -415,7 +415,7 @@
 
 
 
-      var BOOT_FILES = ['dist/app.v35.0.9.css','dist/app.v35.0.9.js'];
+      var BOOT_FILES = ['dist/app.v35.1.1.css','dist/app.v35.1.1.js'];
 
 
 
@@ -3612,6 +3612,7 @@
                 <div class="setting-subhead">背景图片</div>
                 <div class="clk-bgrow">
                   <div class="clk-bgthumb" id="clkBgPreview">未设置（沿用原来的雾蓝底）</div>
+                  <label class="ap-knob"><span>雾面</span><input type="range" id="clkCallBgBlur" min="0" max="40" step="1" value="22" aria-label="视频通话背景雾面"><output id="clkCallBgBlurOut">默认 22px</output></label>
                   <div class="clk-bgbtns">
                     <input type="file" id="clkBgInput" accept="image/*" hidden>
                     <button type="button" class="ap-btn pri" id="clkBgUpload">选择图片</button>

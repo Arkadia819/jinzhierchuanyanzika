@@ -4847,6 +4847,7 @@ h += '</div><div class="srp-hero-veil"></div><div class="srp-pulses"></div>'
 return h;
 }
 var _srHeroFold = false, _srHeroKey = '';
+var _srHeroHideT = 0;
 function _srPaintHero() {
 var el = document.getElementById('srHero');
 if (!el) return;
@@ -4855,7 +4856,22 @@ var wx = sc ? (SR_SCENE_WX[sc.id] || '') : _srLiveWx();
 var key = !playing ? '' : (sc ? sc.id : ('@ambient:' + wx));
 if (key !== _srHeroKey) { _srHeroKey = key; _srHeroFold = false; }
 var html = (!playing || _srHeroFold) ? '' : _srHeroHTML();
-if (!html) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } el.classList.remove('is-ambient'); return; }
+if (!html) {
+if (_srHeroHideT) { clearTimeout(_srHeroHideT); _srHeroHideT = 0; }
+el.classList.remove('sr-hide');
+if (!el.hidden && el.innerHTML) {
+el.classList.add('sr-hide');
+_srHeroHideT = setTimeout(function () {
+_srHeroHideT = 0;
+if (playing) { el.classList.remove('sr-hide'); return; }
+el.hidden = true; el.innerHTML = ''; el.classList.remove('sr-hide');
+}, 230);
+} else if (!el.hidden) { el.hidden = true; el.innerHTML = ''; }
+el.classList.remove('is-ambient');
+return;
+}
+if (_srHeroHideT) { clearTimeout(_srHeroHideT); _srHeroHideT = 0; }
+el.classList.remove('sr-hide');
 el.classList.toggle('is-ambient', !sc);
 var cur = el.cloneNode(true), ph = cur.querySelector('.srp-pulses');
 if (ph) ph.innerHTML = '';
@@ -5468,19 +5484,33 @@ srLockEl = document.createElement('div');
 srLockEl.className = 'srp-lock'; srLockEl.id = 'srLock'; srLockEl.hidden = true;
 srLockEl.innerHTML = '<div class="srp-lock-h"><b>助眠频道已锁定</b><span>长按这里 2 秒解锁</span></div>';
 view.appendChild(srNightEl); view.appendChild(srLockEl);
-var lpT = null;
+var lpT = null, lpId = null;
 srLockEl.addEventListener('pointerdown', function (e) {
 e.stopPropagation(); e.preventDefault();
-lpT = setTimeout(function () { lpT = null; _srUnlock(); }, 2000);
+if (lpT) { clearTimeout(lpT); lpT = null; }
+lpId = e.pointerId;
+try { srLockEl.setPointerCapture(e.pointerId); } catch (e0) {}
+lpT = setTimeout(function () { lpT = null; lpId = null; _srUnlock(); }, 2000);
 });
-['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
-srLockEl.addEventListener(ev, function (e) { e.stopPropagation(); if (lpT) { clearTimeout(lpT); lpT = null; } });
+srLockEl.addEventListener('pointerup', function (e) {
+e.stopPropagation(); e.preventDefault();
+if (lpT) { clearTimeout(lpT); lpT = null; }
+lpId = null;
 });
+srLockEl.addEventListener('pointercancel', function (e) { e.stopPropagation(); e.preventDefault(); });
 ['click', 'dblclick', 'contextmenu'].forEach(function (ev) {
 srLockEl.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); });
 });
-srLockEl.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
-srLockEl.addEventListener('touchend', function (e) { e.stopPropagation(); e.preventDefault(); });
+srLockEl.addEventListener('touchstart', function (e) { e.stopPropagation(); e.preventDefault(); }, { passive: false });
+srLockEl.addEventListener('touchend', function (e) {
+e.stopPropagation(); e.preventDefault();
+if (lpT) { clearTimeout(lpT); lpT = null; }
+lpId = null;
+}, { passive: false });
+srLockEl.addEventListener('touchcancel', function () {
+if (lpT) { clearTimeout(lpT); lpT = null; }
+lpId = null;
+}, { passive: true });
 }
 function _srUnlock() {
 _srLockArm = false;
@@ -5741,7 +5771,10 @@ var el = document.getElementById('srFloat'); if (!el) return;
 var sx = 0, sy = 0, ol = 0, ot = 0, raf = 0, nx = 0, ny = 0;
 el.addEventListener('pointerdown', function (e) {
 if (el.classList.contains('sr-mini')) return;
-if (e.target && e.target.closest && e.target.closest('.sr-float-btn')) return;
+if (e.target && e.target.closest && e.target.closest('.sr-float-btn')) {
+_srFloatMoved = false; _srFloatHoldFired = false;
+return;
+}
 _srFloatDrag = true; _srFloatMoved = false; _srFloatHoldFired = false;
 sx = e.clientX; sy = e.clientY; ol = el.offsetLeft; ot = el.offsetTop;
 try { el.setPointerCapture(e.pointerId); } catch (e0) {}
@@ -5916,6 +5949,40 @@ view.addEventListener(ev, function () {
 if (_lpT) { clearTimeout(_lpT); _lpT = null; }
 if (_lpSceneT) { clearTimeout(_lpSceneT); _lpSceneT = null; }
 });
+});
+view.addEventListener('change', function (e) {
+var t = e.target;
+if (!t || !t.id) return;
+if (t.id === 'srBedFrom' || t.id === 'srBedTo') {
+var bf = document.getElementById('srBedFrom'), bt = document.getElementById('srBedTo');
+var vf = bf && /^([01]?\d|2[0-3]):[0-5]\d$/.test(bf.value) ? bf.value : '';
+var vt = bt && /^([01]?\d|2[0-3]):[0-5]\d$/.test(bt.value) ? bt.value : '';
+if (!vf || !vt) return;
+var curB = srRead().bed || {};
+curB.from = vf; curB.to = vt;
+srWrite({ bed: curB });
+try {
+var swE = document.querySelector('#srSetBody [data-sr-bed="on"]');
+var smE = swE && swE.closest('.sr-sw') && swE.closest('.sr-sw').querySelector('small');
+var bst = (window.__srBedProbe && window.__srBedProbe().bed) || {};
+if (smE) smE.textContent = bst.on ? ('每天 ' + curB.from + ' ~ ' + curB.to + ' 之间看着办') : '关着＝夜里不会自己来催';
+} catch (eB0) {}
+return;
+}
+if (t.id === 'srBedMFrom' || t.id === 'srBedMTo') {
+var mf = document.getElementById('srBedMFrom'), mt = document.getElementById('srBedMTo');
+var vf2 = mf && /^([01]?\d|2[0-3]):[0-5]\d$/.test(mf.value) ? mf.value : '';
+var vt2 = mt && /^([01]?\d|2[0-3]):[0-5]\d$/.test(mt.value) ? mt.value : '';
+if (!vf2 || !vt2) return;
+var curM = srRead().bed || {};
+if (!curM.who) return;
+curM.mates = curM.mates || {};
+var mo = curM.mates[curM.who] || {};
+mo.from = vf2; mo.to = vt2;
+curM.mates[curM.who] = mo;
+srWrite({ bed: curM });
+return;
+}
 });
 view.addEventListener('click', function (e) {
 var t = e.target;

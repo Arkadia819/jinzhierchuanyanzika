@@ -3514,7 +3514,8 @@ _qfBind();
 var CALL_LOOK_DEF = {
 mineColor: 'auto', mineText: 'auto', partnerColor: 'auto', partnerText: 'auto', css: '',
 bubShape: 'auto', bubRadius: '', bubPad: '', bubAlpha: '',
-avShape: 'auto', avShow: 'auto', timeShow: 'auto', rowDensity: 'auto'
+avShape: 'auto', avShow: 'auto', timeShow: 'auto', rowDensity: 'auto',
+bgBlur: ''
 };
 var CALL_LOOK_SHAPE_R = {
 round: ['6px 20px 20px 20px', '20px 6px 20px 20px'],
@@ -3559,7 +3560,7 @@ const k = _clkCid(cid);
 const o = callLookOf(k);
 if (['mineColor', 'mineText', 'partnerColor', 'partnerText', 'bubShape', 'avShape', 'avShow', 'timeShow', 'rowDensity']
 .some(x => o[x] && o[x] !== 'auto')) return true;
-if (['bubRadius', 'bubPad', 'bubAlpha'].some(x => o[x] !== '' && o[x] !== null && o[x] !== undefined)) return true;
+if (['bubRadius', 'bubPad', 'bubAlpha', 'bgBlur'].some(x => o[x] !== '' && o[x] !== null && o[x] !== undefined)) return true;
 if (String(o.css || '').trim()) return true;
 const bg = (data.callSettings && data.callSettings.callBgByCid) || {};
 return !!(k && bg[k]);
@@ -3717,8 +3718,14 @@ const css = String(o.css || '').trim();
 const alpha = _clkNum(o.bubAlpha, 30, 100);
 const vars = _clkVarCss(o, alpha);
 const lay = _clkLayoutCss(o);
+const blur = _clkNum(o.bgBlur, 0, 40);
+const cfEl = document.getElementById('callFull');
+if (cfEl) {
+if (blur === null) { cfEl.style.removeProperty('--cf-vid-blur'); cfEl.style.removeProperty('--cf-vid-scale'); }
+else { cfEl.style.setProperty('--cf-vid-blur', blur + 'px'); cfEl.style.setProperty('--cf-vid-scale', String(1 + blur / 157)); }
+}
 let el = document.getElementById('ordinal-call-look-style');
-if (!css && !vars && !lay) {
+if (!css && !vars && !lay && blur === null) {
 if (el) el.remove();
 delete b.dataset.vcLook;
 return false;
@@ -3793,6 +3800,13 @@ if (out) out.textContent = v === null ? autoTxt : v + unit;
 num('#clkBubRadius', '#clkBubRadiusOut', 'bubRadius', 0, 40, 20, '跟随形状', 'px');
 num('#clkBubPad', '#clkBubPadOut', 'bubPad', 4, 24, 10, '跟随聊天', 'px');
 num('#clkBubAlpha', '#clkBubAlphaOut', 'bubAlpha', 30, 100, 100, '跟随聊天', '%');
+num('#clkCallBgBlur', '#clkCallBgBlurOut', 'bgBlur', 0, 40, 22, '默认 22px', 'px');
+}
+function _clkSyncPreviewGate() {
+if (typeof _vc !== 'undefined' && _vc) return;
+const own = callLookHasCss();
+const syncOn = !(data.videoCall && data.videoCall.syncLook === false);
+try { if (own || !syncOn) document.body.dataset.vcPlain = 'on'; else delete document.body.dataset.vcPlain; } catch (e) {}
 }
 var CLK_TABS = ['bg', 'color', 'layout', 'css'];
 var _clkTab = 'bg';
@@ -3827,13 +3841,16 @@ _clkPaintSets();
 const ta = document.querySelector('#clkCss');
 if (ta) ta.value = String(o.css || '');
 _clkState(String(o.css || '').trim() ? '已应用 · ' + String(o.css).trim().length + ' 字符' : '未设置（视频里跟聊天页那段一样）');
+_clkSyncPreviewGate();
 applyCallLook();
 _clkPaintPrev();
 }
 function _clkCommit(msg) {
 const o = _clkSh();
 if (!o) return;
+_clkSyncPreviewGate();
 applyCallLook();
+try { _clkPaintPrev(); } catch (eP) {}
 try { save(); } catch (e) {}
 if (typeof _vc !== 'undefined' && _vc) {
 const s = document.getElementById('vcStream');
@@ -3919,6 +3936,18 @@ el.addEventListener('change', () => { try { save(); } catch (err) {} });
 rng('#clkBubRadius', 'bubRadius');
 rng('#clkBubPad', 'bubPad');
 rng('#clkBubAlpha', 'bubAlpha');
+const bgBlurEl = document.querySelector('#clkCallBgBlur');
+if (bgBlurEl) {
+bgBlurEl.addEventListener('input', () => {
+const o = _clkSh();
+if (!o) return;
+o.bgBlur = Number(bgBlurEl.value);
+_clkPaintSets();
+applyCallLook();
+_clkPaintPrev();
+});
+bgBlurEl.addEventListener('change', () => { try { save(); } catch (err) {} });
+}
 const rst = document.querySelector('#clkBubRadiusRst');
 if (rst) rst.addEventListener('click', () => {
 const o = _clkSh();
@@ -3933,7 +3962,7 @@ const bgFull = document.querySelector('#clkBgFullBtn');
 if (bgFull) bgFull.addEventListener('click', () => {
 const cid = _clkCid();
 if (!cid) { if (typeof showToast === 'function') showToast('先在通讯录里加一位单聊联系人'); return; }
-if (typeof previewCallBg === 'function') previewCallBg(cid);
+if (typeof previewCallBg === 'function') previewCallBg(cid, 'video');
 });
 if (bgUp && bgInp) {
 bgUp.addEventListener('click', () => bgInp.click());

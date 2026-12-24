@@ -62,6 +62,7 @@ if (typeof featOff === 'function' && featOff('calllog')) { rec._unlogged = 1; re
 if (data.callLogs.length > CALL_LOG_MAX) data.callLogs.splice(0, data.callLogs.length - CALL_LOG_MAX);
 _vcSinkTail = null;
 save();
+try { if (typeof flushSave === 'function') flushSave(); } catch (eF) {}
 return rec;
 }
 function _callLogGreet(seq) {
@@ -108,7 +109,7 @@ sessionStorage.setItem(CALL_LIVE_KEY, JSON.stringify({
 id: rec.id, cid: rec.cid, at, connAt: Number(rec.connAt) || 0, video: !!_call.video
 }));
 } catch (e) {}
-try { localStorage.setItem(CALL_LIVE_SEEN_KEY, JSON.stringify({ id: rec.id, at })); } catch (e) {}
+try { localStorage.setItem(CALL_LIVE_SEEN_KEY, JSON.stringify({ id: rec.id, cid: rec.cid, at, connAt: Number(rec.connAt) || 0, video: !!_call.video })); } catch (e) {}
 }
 function _callLiveClear() {
 if (_callBeatT) { clearInterval(_callBeatT); _callBeatT = null; }
@@ -123,8 +124,13 @@ if (!_callBeatT) _callBeatT = setInterval(_callLiveWrite, CALL_LIVE_BEAT_MS);
 function _callLiveRead() {
 try {
 const o = JSON.parse(sessionStorage.getItem(CALL_LIVE_KEY) || 'null');
-return (o && typeof o === 'object' && o.id != null) ? o : null;
-} catch (e) { return null; }
+if (o && typeof o === 'object' && o.id != null) return o;
+} catch (e) {}
+try {
+const o2 = JSON.parse(localStorage.getItem(CALL_LIVE_SEEN_KEY) || 'null');
+if (o2 && typeof o2 === 'object' && o2.id != null) return o2;
+} catch (e2) {}
+return null;
 }
 try {
 window.addEventListener('pagehide', () => {
@@ -190,6 +196,14 @@ cfOpenOutgoing();
 cfSetConnected();
 _enterConnected(_call.t0, true);
 if (_call.video) { try { cfEnterVideo(); } catch (e) {} }
+if (typeof ensureChunk === 'function') {
+try {
+ensureChunk('beauty').then(function () {
+if (typeof applyCallLook === 'function') { try { applyCallLook(); } catch (eL) {} }
+if (typeof _vc !== 'undefined' && _vc && typeof _vcApplyLook === 'function') { try { _vcApplyLook(); } catch (eR) {} }
+});
+} catch (eE) {}
+}
 return true;
 }
 function _callCapMsOf(rec) {
@@ -205,7 +219,16 @@ const logs = Array.isArray(data.callLogs) ? data.callLogs : [];
 const live = _callLiveRead();
 let keep = null;
 if (live && _callResumeOn()) {
-const rec = logs.find(r => r && String(r.id) === String(live.id));
+let rec = logs.find(r => r && String(r.id) === String(live.id));
+if (!rec && live.cid && Number(live.connAt) > 0) {
+rec = {
+id: live.id, cid: String(live.cid), mode: live.video ? 'video' : 'voice',
+outcome: '', startAt: Math.min(Number(live.connAt) || Date.now(), Date.now()),
+connAt: Number(live.connAt), incoming: false, endAt: 0, durationMs: 0,
+open: true, greet: [], exprs: [], msgs: []
+};
+logs.push(rec);
+}
 const who = rec ? (data.contacts || []).find(c => c && c.id === rec.cid) : null;
 if (rec && who && who.kind !== 'group' && rec.open && Number(rec.connAt) > 0) {
 const at = Math.max(_callLiveSeenAt(rec.id), Number(live.at) || 0, Number(rec.connAt) || 0);
@@ -430,6 +453,7 @@ _call.t0 = (typeof atMs === 'number' && atMs > 0) ? atMs : Date.now();
 if (_call.log) _call.log.connAt = _call.t0;
 _callLiveWrite();
 try { save(); } catch (e) {}
+try { if (typeof flushSave === 'function') flushSave(); } catch (eF) {}
 const full = !$('#callFull').hidden;
 if (full) cfSetConnected();
 else _callSetStatus('00:00', 'connected');
@@ -633,34 +657,91 @@ full.style.removeProperty('--call-bg');
 delete full.dataset.callbg;
 }
 }
-function previewCallBg(cid) {
+function previewCallBg(cid, mode) {
 const full = $('#callFull');
 if (!full || _call) return;
 applyCallBg(cid);
 const c = (cid && (data.contacts || []).find(x => x && x.id === cid))
 || (typeof currentContact === 'function' && currentContact()) || (data.contacts || [])[0] || null;
 const nm = (c && typeof chatNameOf === 'function' && chatNameOf(c)) || (c && c.name) || 'TA';
+const isVideo = mode === 'video';
 $('#cfName').textContent = nm;
 _paintCallAvatar(c ? chatAvatarOf(c) : '');
 const st = $('#cfStatus');
-st.hidden = false;
-st.textContent = '背景预览 · 点任意处退出';
-_cfVideoFaceClear();
 const tm = $('#cfTimer');
+const vw = $('#vcWrap'), vs = $('#vcStream');
+if (isVideo) {
+_cfVideoFaceClear();
+full.dataset.cfVideo = '1';
+const map = (data.callSettings && data.callSettings.callBgByCid) || {};
+const src = (cid && typeof map[cid] === 'string') ? map[cid] : '';
+const pic = src || (c ? chatAvatarOf(c) : '');
+if (pic) full.style.setProperty('--cf-vid-bg', 'url("' + pic + '")');
+else full.style.removeProperty('--cf-vid-bg');
+full.classList.add('vc-on');
+if (vw) vw.hidden = false;
+if (vs) {
+vs.classList.add('chat-area');
+const taAv = (typeof avatarHTML === 'function' && c) ? avatarHTML(chatAvatarOf(c)) : 'TA';
+const meAv = (typeof avatarHTML === 'function') ? avatarHTML((data.me && data.me.avatar) || '') : '我';
+vs.innerHTML = '<div class="message"><span class="mini-avatar">' + taAv + '</span><span class="bubble-wrap"><span class="bubble">喂，听得到吗？</span><span class="message-meta"><span class="ft-time">21:30</span></span></span></div>'
++ '<div class="message mine"><span class="bubble-wrap"><span class="bubble">听得到，你说</span><span class="message-meta"><span class="ft-time">21:31</span></span></span><span class="mini-avatar mine">' + meAv + '</span></div>';
+}
+const vn = $('#vcName'); if (vn) vn.textContent = nm;
+const vt = $('#vcTimer'); if (vt) vt.textContent = '预览';
+const tp = $('#cfTopl'); if (tp) tp.textContent = '视频通话 · 预览（点任意处退出）';
+const vbb = $('#vcBackBtn'); if (vbb) vbb.hidden = true;
+const vhb = $('#vcHangBtn'); if (vhb) vhb.hidden = true;
+const vpb = $('#vcPipBtn'); if (vpb) vpb.hidden = true;
+const vib = $('#vcInputBar'); if (vib) vib.hidden = false;
+const vrb = $('#vcRecBar'); if (vrb) vrb.hidden = true;
+const vqb = $('#vcQuoteBar'); if (vqb) vqb.hidden = true;
+const em = $('#vcEmoMiss'); if (em) em.hidden = true;
+const ee = $('#vcExprE'); if (ee) ee.textContent = '';
+const et = $('#vcExprT'); if (et) { et.textContent = ''; et.classList.remove('is-emo'); }
+st.hidden = true; st.textContent = '';
 if (tm) tm.hidden = true;
 full.classList.remove('connected');
 $('#cfActionsIncoming').hidden = true;
 $('#cfActionsConnected').hidden = true;
 full.dataset.preview = 'on';
+full.dataset.previewVideo = '1';
+full.hidden = false;
+if (typeof applyCallLook === 'function') { try { applyCallLook(); } catch (eL) {} }
+const ownCss = (typeof callLookHasCss === 'function') && callLookHasCss(cid);
+const syncOn = !(data.videoCall && data.videoCall.syncLook === false);
+try { if (ownCss || !syncOn) document.body.dataset.vcPlain = 'on'; else delete document.body.dataset.vcPlain; } catch (eG) {}
+return;
+}
+full.classList.remove('vc-on');
+if (vw) vw.hidden = true;
+if (vs) { vs.innerHTML = ''; }
+_cfVideoFaceClear();
+const tp0 = $('#cfTopl'); if (tp0) tp0.textContent = '语音通话';
+st.hidden = false;
+st.textContent = '背景预览 · 点任意处退出';
+if (tm) tm.hidden = true;
+full.classList.remove('connected');
+$('#cfActionsIncoming').hidden = true;
+$('#cfActionsConnected').hidden = true;
+full.dataset.preview = 'on';
+delete full.dataset.previewVideo;
 full.hidden = false;
 }
 function exitCallBgPreview() {
 const full = $('#callFull');
 if (!full || !full.dataset.preview) return;
 delete full.dataset.preview;
-full.hidden = true;
+delete full.dataset.previewVideo;
+full.classList.remove('vc-on');
+const vw = $('#vcWrap'); if (vw) vw.hidden = true;
+const vs = $('#vcStream'); if (vs) vs.innerHTML = '';
+_cfVideoFaceClear();
+const tp = $('#cfTopl'); if (tp) tp.textContent = '语音通话';
 const st = $('#cfStatus');
 if (st) { st.hidden = true; st.textContent = ''; }
+try { delete document.body.dataset.vcPlain; } catch (e) {}
+full.hidden = true;
 }
 function _callHideDeskPops() { if (typeof hideDeskPopup === 'function') { try { hideDeskPopup(); } catch (e) {} } }
 function _cfVideoFaceApply() {
@@ -1452,14 +1533,7 @@ const speak = e.target.closest('[data-speak]');
 const vp = e.target.closest('.voice-play');
 if (speak || vp) { _vcSpeakQ = []; _vcSkipActive(); }
 if (speak && typeof mmTogglePlay === 'function') { mmTogglePlay(speak, speak.getAttribute('data-speak')); return; }
-if (vp) {
-const id = vp.getAttribute('data-voice-play');
-const m = _vcMsgs().find(x => String(x.id) === String(id));
-if (m && (m.voice || m.tts) && typeof mmPlayURL === 'function') {
-mmPlayURL(m.voice || m.tts, vp);
-return;
-}
-}
+if (vp) return;
 if (e.target.closest('button, .ask-opt, .taq-opt, [data-gbtn]')) { showToast('这张卡回聊天页再操作'); return; }
 if (e.target.closest('.message.speaking')) _vcSkipActive();
 });
