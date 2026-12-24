@@ -2193,7 +2193,7 @@ else { plSysPaused = false; _plWantSet(false); }
 _plMediaSync(plCur(), false);
 });
 bind('previoustrack', () => plPrev());
-bind('nexttrack', () => plNext(false));
+bind('nexttrack', () => plNext(false, false, true));
 bind('stop', () => _plStopAudio());
 const dur = (plAudio && Number.isFinite(plAudio.duration) && plAudio.duration) ? plAudio.duration : 1;
 bind('seekbackward', () => plSeekRatio(Math.max(0, ((plAudio && plAudio.currentTime) || 0) - 10) / dur));
@@ -2955,7 +2955,7 @@ if (t && plPlayable(t)) { save(); plLoad(t); return true; }
 save();
 return false;
 }
-function _plNextOf(byTa) {
+function _plNextOf(byTa, manual) {
 const p = _plRoot();
 if (!byTa && Array.isArray(p.queue) && p.queue.length) {
 for (let i = 0; i < p.queue.length; i++) { const t = plById(p.queue[i]); if (t && plPlayable(t)) return t; }
@@ -2964,7 +2964,7 @@ return null;
 const list = plTracks().filter(plPlayable);
 if (!list.length) return null;
 const curPending = plCur() || plCur_;
-if (p.mode === 'loopOne' && !byTa && curPending) return null;
+if (p.mode === 'loopOne' && !byTa && !manual && curPending) return null;
 if (p.mode === 'shuffle') {
 const c = curPending;
 if (c && list.length > 1) {
@@ -2977,12 +2977,12 @@ const curId = curPending ? curPending.id : p.current;
 const i = list.findIndex(t => t.id === curId);
 return list[(i + 1) % list.length];
 }
-function plNext(byTa, skipAuto) {
+function plNext(byTa, skipAuto, manual) {
 if (!byTa && _plFromQueue()) return;
 const p = _plRoot();
 if (p.randAuto && !skipAuto) { _plRandAutoPush('manual'); return; }
-if (p.mode === 'loopOne' && !byTa) { const c = plCur(); if (c) { delete plPos[c.id]; const a = _plAudio(); if (a) { try { a.currentTime = 0; } catch (e) {} plStart(c); } return; } }
-const t = _plNextOf(byTa);
+if (p.mode === 'loopOne' && !byTa && !manual) { const c = plCur(); if (c) { delete plPos[c.id]; const a = _plAudio(); if (a) { try { a.currentTime = 0; } catch (e) {} plStart(c); } return; } }
+const t = _plNextOf(byTa, manual);
 if (t) plLoad(t);
 }
 var PL_PREFETCH_SEC = 15;
@@ -4211,7 +4211,7 @@ plSeekRatio(frac);
 paint();
 });
 root.querySelector('.dp-prev').addEventListener('click', () => { plPrev(); paint(); });
-root.querySelector('.dp-next').addEventListener('click', () => { plNext(false, true); paint(); });
+root.querySelector('.dp-next').addEventListener('click', () => { plNext(false, true, true); paint(); });
 hh.el.play.addEventListener('click', () => {
 const a = plAudio; if (!a) return;
 if (a.paused) { _plWantSet(true); const r = a.play(); if (r && r.catch) r.catch(() => {}); }
@@ -7544,7 +7544,7 @@ if (hit('#plmMode')) { plCycleMode(); renderPlmPage(); return; }
 if (hit('#plmQueue')) { openPlayerQueue(); return; }
 if (hit('#plmPlay')) { plToggle(); return; }
 if (hit('#plmPrev')) { plPrev(); try { renderPlmPage(); } catch (eP) {} return; }
-if (hit('#plmNext')) { plNext(false, true); try { renderPlmPage(); } catch (eN) {} return; }
+if (hit('#plmNext')) { plNext(false, true, true); try { renderPlmPage(); } catch (eN) {} return; }
 if (hit('#plmSend')) { plMChatSend(); return; }
 const plmSug = hit('[data-plm-sug]');
 if (plmSug) {
@@ -7654,13 +7654,13 @@ inp.value = n; _plPermWrite(k, n); } }
 return;
 }
 const idlePlay = hit('#plNowIdlePlay');
-if (idlePlay) { if (plTracks().some(plPlayable)) plNext(false, true); else openPlayerAdd(); return; }
+if (idlePlay) { if (plTracks().some(plPlayable)) plNext(false, true, true); else openPlayerAdd(); return; }
 if (hit('#plPlay') || hit('#plPlayFull') || hit('#plNowPlay')) { plToggle(); return; }
-if (hit('#plNextBtn') || hit('#plNowNext')) { plNext(false, true); return; }
+if (hit('#plNextBtn') || hit('#plNowNext')) { plNext(false, true, true); return; }
 if (hit('#plPrevBtn') || hit('#plNowPrev')) { plPrev(); return; }
 if (hit('#plFloatPrev')) { plPrev(); return; }
 if (hit('#plFloatPlay')) { plToggle(); return; }
-if (hit('#plFloatNext')) { plNext(false, true); return; }
+if (hit('#plFloatNext')) { plNext(false, true, true); return; }
 if (hit('#plFloatFav')) {
 const c = plCur();
 if (!c) { showToast('还没挑一首·收藏要先有一首在放'); return; }
@@ -7684,7 +7684,7 @@ if (fm.dataset.plFm === 'szreset') { _plFloatSzTier(0); return; }
 if (fm.dataset.plFm === 'szfree') { _plFloatSzLockSet(0); return; }
 if (fm.dataset.plFm === 'szlock') { _plFloatSzLockSet(1); return; }
 if (fm.dataset.plFm === 'prev') { plPrev(); _plFloatMenuPaint(); return; }
-if (fm.dataset.plFm === 'next') { plNext(false, true); _plFloatMenuPaint(); return; }
+if (fm.dataset.plFm === 'next') { plNext(false, true, true); _plFloatMenuPaint(); return; }
 if (fm.dataset.plFm === 'open') { _plFloatMenuClose(); plOpenFull(true); return; }
 _plFloatLrcModeSet(fm.dataset.plFm !== 'name'); _plFloatMenuClose(); return;
 }
@@ -8377,7 +8377,7 @@ const w = (r ? r.getBoundingClientRect().width : window.innerWidth) || window.in
 const els = slides();
 animateTo(els, els.map(el => el.style.transform || 'translateX(0px)'), els.map(() => 'translateX(' + (-dir * w) + 'px)'), () => {
 const before = String((_plRoot() || {}).current || '');
-try { if (dir > 0) plNext(false, true); else plPrev(); } catch (err) {}
+try { if (dir > 0) plNext(false, true, true); else plPrev(); } catch (err) {}
 clearAll();
 const after = String((_plRoot() || {}).current || '');
 if (after === before) { animBack(); return; }

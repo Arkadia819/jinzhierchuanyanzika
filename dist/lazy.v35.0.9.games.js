@@ -332,6 +332,7 @@ _gSetPhase('', '');
 renderGames();
 return;
 }
+if (data.games.tab === 'merge' && _gMergeMode() !== 'solo') gMergeRestart();
 if (data.games.tab === 'g2048' && _g2048Mode() !== 'solo' && _g2048.tiles) g2048Restart();
 if (data.games.tab === 'pop' && _gPopMode() !== 'solo' && _pop.cells) gPopRestart();
 if (data.games.tab === 'link' && _gLinkMode() !== 'solo' && _link.tiles) gLinkRestart();
@@ -376,6 +377,9 @@ const L = _gLive[game];
 if (!L) return null;
 if (L.playing) { L.playing = false; L.done = true; }
 return L.score;
+}
+function _gTaLiveResume(game) {
+if (_gSkillMode(game) === 'vs' && _gPhaseOf(game) === 'playing') _gTaLiveStart(game);
 }
 var _gLast = {};
 var _gTaTimers = {};
@@ -493,6 +497,7 @@ if (ov) ov.textContent = '';
 g2048Spawn(); g2048Spawn();
 g2048Render();
 _g2048ApplyMode();
+_gTaLiveResume('g2048');
 }
 function g2048Spawn() {
 const used = new Set(_g2048.tiles.filter(t => !t.dead).map(t => t.r * 4 + t.c));
@@ -1021,6 +1026,7 @@ _merge.next = Math.floor(Math.random() * 5);
 delete _gLast.merge;
 delete _gLive.merge;
 gMergeRefreshStat(); _gMergeRail();
+_gTaLiveResume('merge');
 }
 function _gMergeMode() { return (data.games && data.games.mergeMode) || 'solo'; }
 function _gMergeCoopScore(cid) {
@@ -1489,6 +1495,7 @@ _popRender();
 _popScoreView(false);
 gPopRefreshStat();
 _gPopApplyMode();
+_gTaLiveResume('pop');
 }
 function _popColorGrid() { return _pop.cells.map(b => b ? b.v : -1); }
 function _popGroupsOf(g) {
@@ -2082,6 +2089,7 @@ _linkRender();
 _linkScoreView(false);
 gLinkRefreshStat();
 _gLinkApplyMode();
+_gTaLiveResume('link');
 }
 function _linkGeom() {
 const box = $('#linkGrid');

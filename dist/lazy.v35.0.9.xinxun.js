@@ -120,11 +120,22 @@ if (!many) xnCloseSwitcher();
 const pop = xn$('xnSwitch');
 if (many && pop && !pop.hidden) xnRenderSwitchList();
 }
+var XN_CID_KEY = 'ordinal-xinxun-cid';
+function _xnCidSave(cid) { try { if (cid) localStorage.setItem(XN_CID_KEY, String(cid)); } catch (e) {} }
+function _xnCidSaved() {
+try {
+const v = localStorage.getItem(XN_CID_KEY) || '';
+if (!v) return '';
+const c = (data.contacts || []).find(x => x && String(x.id) === v && x.kind !== 'group');
+return c ? String(c.id) : '';
+} catch (e) { return ''; }
+}
 function xnSwitchCid(cid) {
 if (!cid || cid === _xnCid) return;
 const c = (data.contacts || []).find(x => x && x.id === cid);
 if (!c || c.kind === 'group') return;
 _xnCid = cid;
+_xnCidSave(cid);
 _xnPool = xnAllPool(cid);
 _xnFull = xnAllowedPool(cid);
 _xnHis = _xnFull.filter(x => !x.off);
@@ -2499,8 +2510,10 @@ b.title = toChat ? '回传讯' : '返回';
 b.innerHTML = toChat ? '‹ 传讯' : XN_BACK_ARROW;
 }
 function xinxunEnter() {
-const keep = !!_xnCid && (data.contacts || []).some(c => c && c.id === _xnCid);
-const cid = keep ? _xnCid : ((typeof mainChatId === 'function' && mainChatId()) || (data && data.activeChat) || '');
+const keep = !!_xnCid && (data.contacts || []).some(c => c && c.id === _xnCid && c.kind !== 'group');
+const saved = _xnCidSaved();
+const cid = keep ? _xnCid : (saved || ((typeof mainChatId === 'function' && mainChatId()) || (data && data.activeChat) || ''));
+_xnCidSave(cid);
 if (!_xnInited || cid !== _xnCid) {
 _xnCid = cid;
 _xnPool = xnAllPool(cid);
@@ -2554,7 +2567,7 @@ _xnFrom = 'chat';
 const c = ((typeof data !== 'undefined' && data && data.contacts) || []).find(x => x && x.id === cid && x.kind !== 'group');
 if (c) {
 if (_xnInited && _xnCid !== cid) xnSwitchCid(cid);
-else _xnCid = cid;
+else { _xnCid = cid; _xnCidSave(cid); }
 }
 if (typeof showView === 'function') showView('xinxun');
 }

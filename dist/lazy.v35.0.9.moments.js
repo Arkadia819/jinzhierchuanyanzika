@@ -24,6 +24,7 @@ return d;
 }
 function _mmClearDraft() { try { localStorage.removeItem(MM_DRAFT_KEY); } catch (e) {} }
 var _mmCmtDraft = null;
+var _mmCmtRvSeq = 0, _mmCmtRvRaf = 0;
 var _mmCmtStkItems = [];
 var _mmFilter = 'all';
 var _mmBucket = 'all';
@@ -1321,7 +1322,10 @@ const bar = _mmCmtBarEl();
 const ta = bar && bar.querySelector('.mp-cmt-in');
 if (ta) setTimeout(() => {
 ta.focus();
-setTimeout(() => {
+_mmCmtRevealArm();
+}, 40);
+}
+function _mmCmtRevealNow() {
 if (!_mmCmtDraft) return;
 const bar2 = _mmCmtBarEl(); if (!bar2) return;
 const sc = document.getElementById('momentsView'); if (!sc) return;
@@ -1334,11 +1338,34 @@ const botLimit = Math.min(bb, sr.bottom) - 12;
 const r = bar2.getBoundingClientRect();
 if (r.bottom > botLimit) sc.scrollTop += Math.ceil(r.bottom - botLimit);
 else if (r.top < topLimit) sc.scrollTop -= Math.ceil(topLimit - r.top);
-}, 340);
-}, 40);
+}
+function _mmCmtRevealArm() {
+if (typeof requestAnimationFrame !== 'function') return;
+const seq = ++_mmCmtRvSeq;
+if (_mmCmtRvRaf) { cancelAnimationFrame(_mmCmtRvRaf); _mmCmtRvRaf = 0; }
+const t0 = Date.now();
+let lastKey = '', still = 0, fired = false;
+const tick = () => {
+_mmCmtRvRaf = 0;
+if (seq !== _mmCmtRvSeq || !_mmCmtDraft) return;
+const vv = window.visualViewport;
+const h = vv ? Math.round(vv.height) : window.innerHeight;
+const top = vv ? Math.round(vv.offsetTop || 0) : 0;
+const key = h + ':' + top;
+if (key === lastKey) still++; else { lastKey = key; still = 0; fired = false; }
+if (still >= 4 && !fired) { fired = true; _mmCmtRevealNow(); }
+if (Date.now() - t0 > 2200) return;
+_mmCmtRvRaf = requestAnimationFrame(tick);
+};
+_mmCmtRvRaf = requestAnimationFrame(tick);
+}
+function _mmCmtRevealStop() {
+_mmCmtRvSeq++;
+if (_mmCmtRvRaf) { cancelAnimationFrame(_mmCmtRvRaf); _mmCmtRvRaf = 0; }
 }
 function closeMomentComment() {
 if (!_mmCmtDraft) return;
+_mmCmtRevealStop();
 _mmCmtDraft = null;
 _mmCmtStkItems = [];
 _momentsKey = '';
@@ -1365,7 +1392,7 @@ _mmCmtStkItems = [];
 grid.hidden = true;
 return;
 }
-const pool = _mmStkPool();
+const pool = _mmStkPool().filter(g => g.n !== '最近');
 _mmCmtStkItems = _mmStkUniq(pool.flatMap(g => g.items));
 if (!_mmCmtStkItems.length) {
 grid.innerHTML = '<span class="mp-cmt-stk-empty">还没有表情包，先到字卡库导入</span>';

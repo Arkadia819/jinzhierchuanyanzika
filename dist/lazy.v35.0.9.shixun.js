@@ -946,7 +946,7 @@ ink: _sxHex(c.ink)
 function _sxPaintCustom() {
 const c = _sxCustomColors();
 const ink = c.ink || _sxInkOn(c.bg);
-const taInk = _sxInkOn(c.taBg), meInk = _sxInkOn(c.meBg);
+const taInk = c.ink || _sxInkOn(c.taBg), meInk = c.ink || _sxInkOn(c.meBg);
 _sxSetVar('--sx-bg', c.bg);
 _sxSetVar('--sx-ta-bg', c.taBg);
 _sxSetVar('--sx-me-bg', c.meBg);

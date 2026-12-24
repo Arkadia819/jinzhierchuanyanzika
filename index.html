@@ -134,8 +134,8 @@
 
   </style>
 
-  <link rel="stylesheet" href="dist/app.v35.0.6.css" media="print" onload="this.media='all'">
-  <script defer src="dist/app.v35.0.6.js" fetchpriority="high"></script>
+  <link rel="stylesheet" href="dist/app.v35.0.9.css" media="print" onload="this.media='all'">
+  <script defer src="dist/app.v35.0.9.js" fetchpriority="high"></script>
 
    
   <script>
@@ -219,10 +219,23 @@
        
        
        
+       
+       
+       
+       
+      var _spSoftHit = false;
+      try {
+        var _spSoftTab = sessionStorage.getItem('ordinal-age-reload-soft');
+        if (_spSoftTab && (Date.now() - (Number(_spSoftTab) || 0)) < 600000) _spSoftHit = true;
+      } catch (eTab) {}
       try {
         var _spSoft = localStorage.getItem('ordinal-age-reload-soft');
-        if (_spSoft && (Date.now() - (Number(_spSoft) || 0)) < 15000) _spSkip = true;
+        if (_spSoft && (Date.now() - (Number(_spSoft) || 0)) < 15000) {
+          _spSoftHit = true;
+          try { localStorage.removeItem('ordinal-age-reload-soft'); } catch (eRm) {}
+        }
       } catch (e) {}
+      if (_spSoftHit) { _spSkip = true; window.__ageGateSoftReloadEarly = true; }
       var _spShowGate = !_spSkip;                                              
 
        
@@ -402,7 +415,7 @@
 
 
 
-      var BOOT_FILES = ['dist/app.v35.0.6.css','dist/app.v35.0.6.js'];
+      var BOOT_FILES = ['dist/app.v35.0.9.css','dist/app.v35.0.9.js'];
 
 
 
@@ -1197,7 +1210,7 @@
             <div class="ag-sec-bd" id="agSec2Bd">
 
               <div class="ag-row"><span class="ag-no">05</span><div class="ag-rowc"><h4>这是字卡传讯，不是 AI 聊天</h4><p>本站是字卡传讯：回复由<strong>纯代码</strong>完成——从系统内置字卡和你自己上传的字卡里挑一张随机发出来，<strong>不是 AI 回答的</strong>。在公开平台发帖时，<strong>禁止带与字卡传讯无关的 tag</strong>（比如 #AI聊天、#人工智能 这类）——本站不是 AI 聊天，挂上这些标签就是把性质说错了。</p></div></div>
-              <div class="ag-row"><span class="ag-no">06</span><div class="ag-rowc"><h4>不好用怎么办：自己调</h4><p>字卡传讯网站本质只是一个工具。按你自己的习惯去调回复概率、适应度与字卡池即可，不必迁就任何人，也不必接受任何未经你同意的改动。</p></div></div>
+              <div class="ag-row"><span class="ag-no">06</span><div class="ag-rowc"><h4>不好用怎么办：自己调</h4><p>字卡传讯网站本质只是一个工具。按你自己的习惯去调回复概率、适应度与字卡池即可。</p></div></div>
               <div class="ag-row"><span class="ag-no">07</span><div class="ag-rowc"><h4>虚构娱乐，不构成承诺</h4><p>所有对话与来信均为<strong>你保存的字卡随机触发</strong>，纯属虚构娱乐，不代表任何真实人物，不构成任何承诺、建议或专业意见，不产生任何法律效力。</p></div></div>
           
             </div>
@@ -1564,6 +1577,7 @@
       <div class="fav-page">
         <div class="fav-head-page">
           <div><h2>收藏</h2></div>
+          <button type="button" class="fav-multi-page" id="favMultiPageBtn" aria-pressed="false">多选</button>
            
           <div class="fav-head-acts">
             <button type="button" class="fav-tools-btn" id="favMultiBtn" aria-label="多选发送" title="多选发送"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5l1.6 1.6L8 4.2"/><path d="M3.5 12l1.6 1.6L8 10.7"/><path d="M3.5 18.5l1.6 1.6L8 17.2"/><path d="M11.5 6h9"/><path d="M11.5 12.5h9"/><path d="M11.5 19h9"/></svg></button>
@@ -2555,6 +2569,8 @@
     <template id="tpl-momentsView">
     <section class="view" id="momentsView">
        
+       
+      <div class="mc-back-rail"><button type="button" class="mc-back" id="mcBackBtn" hidden>‹ 返回全部</button></div>
       <div class="mm-bar">
         <div class="mm-acts">
            
@@ -2569,8 +2585,6 @@
        
       <p class="mm-quiet" id="mmQuiet" hidden></p>
       <div class="moments-cover" id="momentsCover" hidden>
-         
-        <button type="button" class="mc-back" id="mcBackBtn" hidden>‹ 返回全部</button>
         <span class="mc-hint" id="mcHint" hidden>轻触更换封面</span>
         <span class="mc-name" id="mcName"></span>
         <button type="button" class="mc-avatar" id="mcAvatarBtn" title="朋友圈头像"><span id="mcAvatarImg"></span></button>
@@ -6599,7 +6613,7 @@
                     <input type="color" id="sxCstInk" value="#1b1b1b" aria-label="页面上的字色"></span>
                 </div>
                 <button type="button" class="sx-cst-auto" id="sxCstInkAuto" hidden>字色回到自动</button>
-                <p class="sx-desc">主题按人记，每位 TA 各自一套：换一位联系人，这一页就换回他那套色。气泡里的字永远跟着气泡底色走，怎么调都读得清。</p>
+                <p class="sx-desc">主题按人记，每位 TA 各自一套：换一位联系人，这一页就换回他那套色。字色不选时气泡里的字按气泡底色自动取深浅；选了就连同气泡讯息里的字一起改。</p>
               </div>
               <p class="sx-desc">三套预设（素白／雾灰／米纸）是写死的好颜色，切过去就能用；想换消息框的颜色，点「自定义」——那里有八套一键配色和四个取色点。这一页仍不挂背景图、不开放自定义 CSS。</p>
             </div>

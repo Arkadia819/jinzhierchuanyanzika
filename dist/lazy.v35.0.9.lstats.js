@@ -193,7 +193,10 @@ scopeEl.innerHTML = chips.map(c => `<button type="button" class="scope-chip${lsS
 scopeEl.onclick = e => {
 const b = e.target.closest('.scope-chip'); if (!b) return;
 lsScope = b.dataset.scope;
+const keepX = scopeEl.scrollLeft;
 renderLetterStats();
+const ns = el.querySelector('#lsScope');
+if (ns) { ns.scrollLeft = keepX; requestAnimationFrame(() => { ns.scrollLeft = keepX; }); }
 };
 }
 const rankEl = $('#lsRank');
