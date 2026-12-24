@@ -375,8 +375,19 @@ async function navWithBundle(event) {
   const request = event.request;
   const key = canon(request.url);
   const nav = await caches.open(NAV_CACHE);
-  const cached = (await nav.match(key)) || (await nav.match(navSibling(key))) || (await caches.match(key));
+  let cached = (await nav.match(key)) || (await nav.match(navSibling(key))) || (await caches.match(key));
   const ctext = cached ? await cached.clone().text() : '';
+  // 2026-12-24 BUGS #4965：旧 SW（或 handleFresh 旧写法）写进账本的导航页可能是「已解压正文＋
+  // Content-Encoding:gzip／压缩后 Content-Length」那枚假头响应（与 #4903/#4915 代码件同族）。
+  // Chromium 宽容，老 WebKit/Safari 会当截断件打不开＝白屏；读侧就地重新拼成干净响应并回写，
+  // 离线也能自愈。静态素材的 cache-first 读侧同样净化（见 cacheFirst／networkFirst）。
+  if (cached && _codeHeadersDirty(cached) && ctext) {
+    try {
+      const cleanCached = new Response(ctext, { status: 200, statusText: 'OK', headers: _cleanCodeHeaders(cached) });
+      await navVerSave(nav, key, cleanCached, ctext);
+      cached = cleanCached;
+    } catch (e) {}
+  }
   let cachedOk = false;
   if (cached) {
     const crefs = distRefs(ctext);
@@ -483,12 +494,25 @@ async function saveNavStream(nav, key, copy, orig) {
   } catch (e) {}
 }
 
+// 2026-12-24 BUGS #4965：所有经 SW 落缓存/回页面的响应统一剥掉 Content-Encoding／Content-Length／
+// Transfer-Encoding（body 已是解码后的原文）。旧写法把 fetch 原始响应直接 clone 进 cache 或回给页面，
+// 留下假头＝老 WebKit 当截断件（#4903/#4915 同族，只是这次落在导航页与静态缓存上）。响应头本来就干净的
+// 走原对象（零额外开销）；只有脏头才重建，不缓冲正文。
+function _swCleanResp(res) {
+  try {
+    if (!res || !res.headers || !_codeHeadersDirty(res)) return res;
+    return new Response(res.body, {
+      status: res.status || 200, statusText: res.statusText || '', headers: _cleanCodeHeaders(res)
+    });
+  } catch (e) { return res; }
+}
 // #4818 四批：落账**等它真写完**。旧写法 nav.put(...) 发出去就不管（同步 return）——
 // UPD_PREFETCH 随后就回 DONE、页面立刻 reload，导航那一发可能跑在 put 前面读到旧页。
 // 返回 Promise 由 navVerSave await；其它调用方都经 navVerSave，不受影响。
 function saveNav(nav, key, res) {
   try {
-    return Promise.all([nav.put(key, res.clone()), nav.put(navSibling(key), res.clone())]).catch(() => {});
+    const out = _swCleanResp(res);
+    return Promise.all([nav.put(key, out.clone()), nav.put(navSibling(key), out.clone())]).catch(() => {});
   } catch (e) { return Promise.resolve(); }
 }
 
@@ -763,7 +787,8 @@ function revLater(request) {
   _revAt.set(k, Date.now());
   fetch(request, { cache: 'no-cache' }).then((response) => {
     if (response.ok) {
-      caches.open(STATIC_CACHE).then((cache) => cache.put(request, response));
+      const out = _swCleanResp(response);
+      caches.open(STATIC_CACHE).then((cache) => cache.put(request, out));
     }
   }).catch(() => {});
 }
@@ -771,14 +796,20 @@ function revLater(request) {
 async function cacheFirst(request) {
   const cached = await caches.match(request);
   if (cached) {
+    const out = _swCleanResp(cached);
+    if (out !== cached) {
+      try { const cache = await caches.open(STATIC_CACHE); cache.put(request, out.clone()); } catch (e) {}
+    }
     revLater(request);
-    return cached;
+    return out;
   }
   try {
     const response = await fetch(request, { cache: 'no-cache' });
     if (response.ok) {
+      const out = _swCleanResp(response);
       const cache = await caches.open(STATIC_CACHE);
-      cache.put(request, response.clone());
+      cache.put(request, out.clone());
+      return out;
     }
     return response;
   } catch {
@@ -790,13 +821,21 @@ async function networkFirst(request) {
   try {
     const response = await fetch(request, { cache: 'reload' });
     if (response.ok) {
+      const out = _swCleanResp(response);
       const cache = await caches.open(STATIC_CACHE);
-      cache.put(request, response.clone());
+      cache.put(request, out.clone());
+      return out;
     }
     return response;
   } catch {
     const cached = await caches.match(request);
-    if (cached) return cached;
+    if (cached) {
+      const out = _swCleanResp(cached);
+      if (out !== cached) {
+        try { const cache = await caches.open(STATIC_CACHE); cache.put(request, out.clone()); } catch (e) {}
+      }
+      return out;
+    }
     return new Response('Offline', { status: 503 });
   }
 }
@@ -1117,4 +1156,46 @@ self.addEventListener('notificationclick', (e) => {
       }
     } catch (x) {}
   })());
+});
+
+// 进聊天 / 打开信箱后，把对应会话留在通知栏的系统通知收掉（2026-12-24，yanio 同口径）。
+// 标签格式 nk|kind|cid|ts：没有 data 的旧通知从 tag 解析；带 before 水位只清这之前发出的。
+self.addEventListener('message', (e) => {
+  const d = (e && e.data) || {};
+  if (d.type !== 'MOCHI_NOTIFY_CLEAR') return;
+  const kind = String(d.kind || '');
+  const cid = String(d.cid || '');
+  const before = Math.max(0, Number(d.before) || 0);
+  e.waitUntil((async () => {
+    if (!self.registration || typeof self.registration.getNotifications !== 'function') return;
+    const list = await self.registration.getNotifications();
+    await Promise.all((list || []).map((n) => {
+      if (!n) return;
+      const tag = String(n.tag || '');
+      const nd = (n.data && typeof n.data === 'object') ? n.data : {};
+      let nk = String(nd.kind || '');
+      let ncid = String(nd.cid || '');
+      if (!nk || !ncid) {
+        const p = tag.split('|');
+        if (p[0] === 'nk' && p.length >= 4) { if (!nk) nk = p[1]; if (!ncid) ncid = p[2]; }
+      }
+      if (kind && nk !== kind) return;
+      if (cid && ncid !== cid) return;
+      if (!kind && !cid) return;
+      const at = Number(nd.at) || 0;
+      if (before > 0 && at && at > before) return;
+      try { n.close(); } catch (x) {}
+    }));
+  })().catch(() => {}));
+});
+
+// 用户手动划掉 / 关闭了系统通知：通知页面重置该会话的合并计数。
+self.addEventListener('notificationclose', (e) => {
+  const tag = (e.notification && e.notification.tag) || '';
+  if (!tag) return;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+    (cs || []).forEach((c) => {
+      try { c.postMessage({ type: 'MOCHI_NOTIFY_CLOSED', tag: tag }); } catch (x) {}
+    });
+  }).catch(() => {}));
 });
