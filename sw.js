@@ -434,15 +434,53 @@ async function navWithBundle(event) {
     return cached;
   }
 
-  // 无成套缓存（真首访/缓存残缺）：旧写法 4.5s abort 成 503，弱网 GitHub Pages 首访直接进不去；
-  // 这里给足 60 秒，拿到就上新页（页面自己那两发 codeCacheFirst 会把核心件补进代码账本）。
-  const f = await fetchNavSafe(request, NAV_FIRST_TIMEOUT);
-  if (f) {
-    const r = await handleFresh(f, false);
-    if (r) return r;
+  // 无成套缓存（真首访／缓存残缺）：2026-12-24 BUGS #4961——旧写法 `fetchNavSafe` 把**整页 HTML 正文
+  // 缓冲完**才回给页面（up to 60 秒），页面在这段时间里一个字都拿不到＝纯白屏；弱网 github.io 上
+  // 132KB gzip 的入口要几十秒~几分钟，Edge/主屏 PWA 正因此被锁成「页面全白」，而没 SW 的浏览器
+  // （如夸克首访）能边收边解析、先把内联开屏公告画出来。现在无成套缓存时直接走网络流：浏览器
+  // 边收 HTML 边渲染，首字节到就能看见公告页与进度兜底；克隆一份正文后台读完，按干净头写进导航账本
+  // （#545 的成套判定仍由「下一次导航」的 cachedOk 分支负责，这里不拦屏）。
+  const freshP = fetch(request, { cache: _fetchMode() }).catch(() => null);
+  if (cached) {
+    // 手上有一份不成套的旧页：网络响应头最多等 NAV_GRACE，超时就先给旧页，新页后台读完落账。
+    let timer = 0;
+    const timed = new Promise((resolve) => { timer = setTimeout(() => resolve(null), NAV_GRACE); });
+    const res0 = await Promise.race([freshP, timed]);
+    clearTimeout(timer);
+    if (!res0) {
+      event.waitUntil(freshP.then((r2) => {
+        if (r2 && r2.ok) return saveNavStream(nav, key, r2, r2);
+      }).catch(() => {}));
+      return cached;
+    }
+    if (res0.ok) return streamNavFresh(res0, nav, key, event);
+    return cached;
   }
-  if (cached) return cached;
+  const res = await freshP;
+  if (res && res.ok) return streamNavFresh(res, nav, key, event);
   return new Response('Offline', { status: 503 });
+}
+
+// 把网络那一发原样（流式）交给页面，同时克隆一份正文后台落导航账本（不改响应头＝浏览器自己解 gzip）。
+// 落账时用 _cleanCodeHeaders 剥掉 Content-Encoding/Length（缓存里存的是解码后的文本，留着假头会重演
+// #4915 那枚毒响应）；navVerSave 的版本守卫仍在＝更旧的一页不会盖掉账本里更新的那页。
+function streamNavFresh(res, nav, key, event) {
+  let copy = null;
+  try { copy = res.clone(); } catch (e) { copy = null; }
+  if (copy) {
+    try { event.waitUntil(saveNavStream(nav, key, copy, res)); } catch (e) {}
+  }
+  return res;
+}
+async function saveNavStream(nav, key, copy, orig) {
+  try {
+    const text = await copy.text();
+    if (!text || !distRefs(text).length) return;
+    const clean = new Response(text, {
+      status: 200, statusText: 'OK', headers: _cleanCodeHeaders(orig || copy)
+    });
+    await navVerSave(nav, key, clean, text);
+  } catch (e) {}
 }
 
 // #4818 四批：落账**等它真写完**。旧写法 nav.put(...) 发出去就不管（同步 return）——
