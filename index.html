@@ -134,8 +134,8 @@
 
   </style>
 
-  <link rel="stylesheet" href="dist/app.v35.1.1.css" media="print" onload="this.media='all'">
-  <script defer src="dist/app.v35.1.1.js" fetchpriority="high"></script>
+  <link rel="stylesheet" href="dist/app.v35.1.2.css" media="print" onload="this.media='all'">
+  <script defer src="dist/app.v35.1.2.js" fetchpriority="high"></script>
 
    
   <script>
@@ -236,7 +236,7 @@
         }
       } catch (e) {}
       if (_spSoftHit) { _spSkip = true; window.__ageGateSoftReloadEarly = true; }
-      var _spShowGate = !_spSkip;                                              
+      var _spShowGate = false;                                              
 
        
        
@@ -415,7 +415,7 @@
 
 
 
-      var BOOT_FILES = ['dist/app.v35.1.1.css','dist/app.v35.1.1.js'];
+      var BOOT_FILES = ['dist/app.v35.1.2.css','dist/app.v35.1.2.js'];
 
 
 
@@ -1477,7 +1477,7 @@
         <div class="chats-list" id="chatsList"></div>
          
         <div class="solo-peek" id="soloPeek" hidden></div>
-        <div class="chats-empty" id="chatsEmpty" hidden><p class="chats-empty-title">还没有会话</p><p class="chats-empty-hint">先添加一位 TA，就能开始聊了；建群也行</p><button type="button" class="chats-empty-add" id="chatsEmptyAdd">添加第一位 TA</button><button type="button" class="chats-empty-guide" id="chatsEmptyGuide" data-feat="onboard">第一次用？看一遍新手引导</button></div>
+        <div class="chats-empty" id="chatsEmpty" hidden><p class="chats-empty-title">还没有会话</p><p class="chats-empty-hint">先添加一位 TA，就能开始聊了；建群也行</p><button type="button" class="chats-empty-add" id="chatsEmptyAdd">添加第一位 TA</button><button type="button" class="chats-empty-guide" id="chatsEmptyGuide" data-feat="onboard" hidden>第一次用？看一遍新手引导</button></div>
          
       </div>
     </section>
@@ -3241,7 +3241,7 @@
 
          
         <div class="setting-card set-entry">
-          <button type="button" class="set-entry-row" data-view="feedback"><span class="set-entry-tx"><strong>反馈</strong><small>用不了 · 显示不对；报修须知见这一页</small></span></button>
+          <button type="button" class="set-entry-row" data-view="feedback" hidden><span class="set-entry-tx"><strong>反馈</strong><small>用不了 · 显示不对；报修须知见这一页</small></span></button>
         </div>
 
          
@@ -3249,7 +3249,7 @@
 
          
         <div class="setting-card set-entry">
-          <button type="button" class="set-entry-row" data-view="update"><span class="set-entry-tx"><strong>更新公告</strong><small>每一版的更新与说明 · 最新一条在最上面</small></span></button>
+          <button type="button" class="set-entry-row" data-view="update" hidden><span class="set-entry-tx"><strong>更新公告</strong><small>每一版的更新与说明 · 最新一条在最上面</small></span></button>
         </div>
 
         <div class="setting-card fold" data-fold="about">
